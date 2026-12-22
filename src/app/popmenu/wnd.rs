@@ -55,7 +55,7 @@ pub(super) unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARA
     }
     if msg == WM_DESTROY {
         unsafe {
-            let _ = PostQuitMessage(0);
+            PostQuitMessage(0);
             return DefWindowProcW(hwnd, msg, wparam, lparam);
         }
     }

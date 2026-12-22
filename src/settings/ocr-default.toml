@@ -1,0 +1,31 @@
+update_mode = "off"
+key_hints = false
+[hotkey]
+screenshot_key = 83
+screenshot_modifiers = 12
+pin_key = 0
+recapture_key = 0
+recapture_modifiers = 0
+border_key = 0
+border_modifiers = 0
+longshot_key = 0
+save_key = 0
+save_modifiers = 0
+quick_save_key = 0
+quick_save_modifiers = 0
+fullscreen_key = 0
+last_area_key = 0
+
+[tool_keys]
+rect = 0
+arrow = 0
+text = 0
+blur = 0
+highlight = 0
+glow = 0
+number = 0
+line = 0
+ellipse = 0
+freehand = 0
+move_key = 0
+watermark = 0

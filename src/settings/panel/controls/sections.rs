@@ -106,6 +106,11 @@ pub(super) fn section_rows(
                 items,
             );
         }
+        Section::Recognition | Section::RecognitionMenu | Section::Archive => {
+            for (id, kind, label) in super::super::recognition::rows(section) {
+                push(id, kind, label, &mut y, items);
+            }
+        }
         Section::Toolbar => toolbar_rows(y, s, items),
         Section::Hotkeys => hotkey_rows(y0, s, group, bar, items),
         Section::Save => save_rows(y, s, items),

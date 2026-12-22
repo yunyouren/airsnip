@@ -103,6 +103,35 @@ impl crate::overlay::Overlay {
             // M4：长截图按钮 → 选区作为视口进入拼接（不复绘）
             toolbar::Action::Longshot => return self.on_longshot(),
             // OUT-1：复制按钮 → 复制到剪贴板并关闭覆盖层（不复绘）
+            toolbar::Action::Studio | toolbar::Action::Ocr => {
+                let Some(sel) = self.selection else { return };
+                let (x, y) = super::output::to_screen(sel, self.capture.origin_x, self.capture.origin_y);
+                let tool = if action == toolbar::Action::Ocr {
+                    crate::settings::recognition::Tool::Text
+                } else {
+                    let Some(bar) = self.bar.as_ref() else { return };
+                    let Some((b, _)) = bar.hits.iter().find(|(_, a)| *a == toolbar::Action::Ocr) else {
+                        return;
+                    };
+                    let (left, top) = super::output::to_screen(*b, self.capture.origin_x, self.capture.origin_y);
+                    let anchor = windows::Win32::Foundation::RECT {
+                        left,
+                        top,
+                        right: left + b.w,
+                        bottom: top + b.h,
+                    };
+                    let Some(choice) = crate::studio::choose_tool(self.hwnd, self.palette, anchor) else {
+                        return;
+                    };
+                    choice
+                };
+                if let Some(image) = self.baked_selection(sel) {
+                    crate::studio::queue(tool, image, (x, y, sel.w, sel.h));
+                    self.cancelled = false;
+                    self.close();
+                }
+                return;
+            }
             toolbar::Action::Copy => return self.on_copy(),
             // OUT-2：保存按钮 → 弹另存为对话框并关闭覆盖层（不复绘）
             toolbar::Action::Save => return self.on_save(),

@@ -79,16 +79,22 @@ pub enum Section {
     Hotkeys,
     Save,
     Appearance,
+    Recognition,
+    RecognitionMenu,
+    Archive,
     About,
 }
 
 impl Section {
-    pub const ALL: [Section; 6] = [
+    pub const ALL: [Section; 9] = [
         Section::General,
         Section::Toolbar,
         Section::Hotkeys,
         Section::Save,
         Section::Appearance,
+        Section::Recognition,
+        Section::RecognitionMenu,
+        Section::Archive,
         Section::About,
     ];
 
@@ -99,6 +105,9 @@ impl Section {
             Section::Hotkeys => K::NavHotkeys.text(),
             Section::Save => K::NavSave.text(),
             Section::Appearance => K::NavAppearance.text(),
+            Section::Recognition => crate::i18n::studio::L::Tools.t(),
+            Section::Archive => crate::i18n::studio::L::History.t(),
+            Section::RecognitionMenu => crate::i18n::studio::L::PrefMenu.t(),
             Section::About => K::NavAbout.text(),
         }
     }
@@ -107,6 +116,7 @@ impl Section {
 /// 控件 ID。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum RowId {
+    Recognition(super::recognition::Pref),
     /// 开机自启开关。
     Autostart,
     /// 连按两次退出开关（OUT-3，issue #120）：有未保存标注时，同一键连按两次才退出。
@@ -506,7 +516,28 @@ mod tests {
                     _ => None,
                 })
                 .collect();
+            use super::super::recognition::Pref;
             let expected = match sec {
+                Section::Recognition => [
+                    Pref::Popup,
+                    Pref::Copy,
+                    Pref::Smart,
+                    Pref::Dismiss,
+                    Pref::Engine,
+                    Pref::Idle,
+                    Pref::Direction,
+                    Pref::Manage,
+                ]
+                .into_iter()
+                .map(RowId::Recognition)
+                .collect(),
+                Section::RecognitionMenu => (0..crate::settings::recognition::Tool::ALL.len())
+                    .map(|i| RowId::Recognition(Pref::Tool(i)))
+                    .collect(),
+                Section::Archive => [Pref::History, Pref::Limit, Pref::Days, Pref::Open, Pref::Info]
+                    .into_iter()
+                    .map(RowId::Recognition)
+                    .collect(),
                 Section::General => vec![
                     RowId::Autostart,
                     RowId::ConfirmCancel,

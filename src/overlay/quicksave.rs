@@ -97,6 +97,9 @@ impl Overlay {
         std::thread::spawn(move || {
             let t = output::quick::TimeParts::now();
             let result = output::quick::save_quickly(&cropped, &cfg, &t);
+            if result.is_ok() {
+                crate::studio::history(&cropped);
+            }
             // 剪贴板开关（设置面板，默认关）：存盘成功才复制，失败时不让剪贴板被半成品污染。
             // 复制失败不能静默吞掉——用户勾了「同时复制」却只拿到文件，得能从日志看出原因。
             if also_copy

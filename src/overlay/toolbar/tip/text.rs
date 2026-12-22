@@ -34,6 +34,8 @@ pub(crate) fn action_label(action: Action) -> Option<O> {
         Action::Redo => Some(O::TipRedo),
         Action::Pin => Some(O::TipPin),
         Action::Longshot => Some(O::TipLongshot),
+        Action::Studio => Some(O::TipStudio),
+        Action::Ocr => Some(O::TipOcr),
         Action::Copy => Some(O::TipCopy),
         Action::Save => Some(O::TipSave),
         Action::QuickSave => Some(O::TipQuickSave),

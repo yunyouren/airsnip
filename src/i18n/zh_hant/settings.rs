@@ -62,6 +62,7 @@ pub(in crate::i18n) fn settings(k: SettingsKey) -> &'static str {
         SlotTextRow => "字型列",
         SlotPin => "貼圖",
         SlotLongshot => "長截圖",
+        SlotRecognition => "辨識",
         SlotCopy => "複製",
         SlotSave => "儲存",
         SlotQuickSave => "快速存",

@@ -10,7 +10,7 @@ impl Config {
     /// 配置目录：`%APPDATA%\airsnip`。
     pub fn config_dir() -> PathBuf {
         let appdata = std::env::var("APPDATA").unwrap_or_else(|_| ".".to_string());
-        PathBuf::from(appdata).join("airsnip")
+        PathBuf::from(appdata).join("airsnip-ocr")
     }
 
     /// 配置文件路径。
@@ -21,7 +21,11 @@ impl Config {
     /// 加载配置：文件缺失或解析失败时回退默认值（SYS-5）。
     pub fn load() -> Self {
         let text = std::fs::read_to_string(Self::config_path()).unwrap_or_default();
-        let mut cfg = Self::parse_with_migrations(&text);
+        let mut cfg = if text.trim().is_empty() || toml::from_str::<Config>(&text).is_err() {
+            Self::parse_with_migrations(include_str!("ocr-default.toml"))
+        } else {
+            Self::parse_with_migrations(&text)
+        };
         // 迁移：旧版共享 modifiers（同时作用于两键）→ 拆分到各键
         let h = &mut cfg.hotkey;
         if h.legacy_modifiers != 0 && h.screenshot_modifiers == 0 && h.pin_modifiers == 0 {
@@ -30,6 +34,7 @@ impl Config {
         }
         // 迁移：0.13 开发期的整条路径模板 → 目录 + 文件名（ADR 0041）
         cfg.quick_save.migrate();
+        cfg.recognition.normalize(!text.contains("[recognition]"));
         // 迁移（EDT-19）：颜色组缩到 2 纯色 + 1 渐变，清掉指向旧色块的隐藏键
         cfg.toolbar.migrate_swatch_keys();
         cfg

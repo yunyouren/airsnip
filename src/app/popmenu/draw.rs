@@ -10,7 +10,7 @@ use super::super::super::overlay::geometry::SelRect;
 use crate::editor::Point as FPoint;
 use crate::overlay::shape::rounded_rect;
 use crate::overlay::surface::convert_rgba_to_bgra;
-use crate::render::text as dwrite;
+use crate::render::{icon, text as dwrite};
 
 use super::{CORNER, Ctx, ITEM_H, PAD_X, SEP_H};
 
@@ -23,7 +23,12 @@ pub(super) fn present(ctx: &Ctx) {
     let s = ctx.scale;
     let item_h = (ITEM_H as f32 * s) as i32;
     let pad_x = (PAD_X as f32 * s) as i32;
-    let font_size = 14.0 * s;
+    let font_size = 15.0 * s;
+    let gutter = if ctx.items.iter().any(|it| it.icon.is_some()) {
+        icon::MENU_GUTTER * s
+    } else {
+        0.
+    };
     let text_h = (font_size * 1.2) as i32;
 
     // 内容背景（圆角矩形，窗口四角透明）+ 1px 细边框提供对比度（替代阴影）
@@ -50,7 +55,14 @@ pub(super) fn present(ctx: &Ctx) {
                 w: ctx.w - pad_x * 2,
                 h: 1,
             };
-            rounded_rect(&mut pix, rect, 0.5, p.divider, None);
+            if let Some(line) = tiny_skia::Rect::from_xywh(rect.x as f32, rect.y as f32, rect.w as f32, 1.) {
+                pix.fill_rect(
+                    line,
+                    &crate::overlay::shape::paint_of(p.divider),
+                    tiny_skia::Transform::identity(),
+                    None,
+                );
+            }
         }
         // 悬停高亮整行占满（不留左右空隙）
         let rect = SelRect {
@@ -62,12 +74,15 @@ pub(super) fn present(ctx: &Ctx) {
         if ctx.hover == Some(i) {
             rounded_rect(&mut pix, rect, 0.0, p.row_hover, None);
         }
+        if let Some(glyph) = it.icon {
+            icon::draw_menu_icon(&mut pix, glyph, pad_x as f32, (y + item_h / 2) as f32, s, p.icon);
+        }
         let color = p.text;
         let ty = y + (item_h - text_h) / 2;
         let spec = dwrite::FontSpec::new(font_size);
         dwrite::draw(
             &mut pix,
-            FPoint::new(pad_x as f32, ty as f32),
+            FPoint::new(pad_x as f32 + gutter, ty as f32),
             it.text,
             &spec,
             color,

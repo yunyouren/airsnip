@@ -17,6 +17,13 @@ use tiny_skia::{Paint, Pixmap, Transform};
 /// 图标内容区占按钮边长的比例，其余作为光学留白。
 const LIVE: f32 = 0.76;
 
+/// OCR-14 / SYS-10. Shared leading column for menu items and their settings rows.
+pub(crate) const MENU_GUTTER: f32 = 29.0;
+
+pub(crate) fn draw_menu_icon(pm: &mut Pixmap, icon: Icon, left: f32, cy: f32, scale: f32, color: [u8; 4]) {
+    draw(pm, icon, left + 9.0 * scale, cy, 21.0 * scale, color);
+}
+
 /// 已解析的图标几何，按 `Icon` 顺序缓存：首次绘制时解析一次，之后零开销。
 fn glyphs() -> &'static [svg::SvgIcon] {
     static CACHE: OnceLock<Vec<svg::SvgIcon>> = OnceLock::new();

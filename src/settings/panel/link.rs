@@ -45,6 +45,8 @@ fn button_state(row: &super::controls::Row) -> (String, bool, bool) {
 /// 「恢复默认」就这样被误显示成「已是最新」过一次。
 pub(super) fn fixed_button_text(id: RowId) -> Option<&'static str> {
     match id {
+        RowId::Recognition(super::recognition::Pref::Open) => Some(crate::i18n::studio::L::History.t()),
+        RowId::Recognition(super::recognition::Pref::Manage) => Some(crate::i18n::studio::L::PrefShow.t()),
         RowId::ResetKeys => Some(K::KeyResetAll.text()),
         RowId::SaveOpenFolder => Some(K::SaveOpenFolder.text()),
         RowId::OpenLogFolder => Some(K::GeneralOpenLogFolderBtn.text()),

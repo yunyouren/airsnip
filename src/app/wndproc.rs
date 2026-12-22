@@ -216,6 +216,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         WM_OVERLAY_DONE => {
             if let Some(app) = app_from(hwnd) {
                 app.register_hotkeys(); // 重注册截图期间撤销的贴图热键
+                crate::studio::after_capture();
                 // 本次保存用过对话框的话，记住格式与目录供下次默认（OUT-2）
                 let mut changed = false;
                 if let Some(ext) = crate::output::recent::last_save_ext_take() {

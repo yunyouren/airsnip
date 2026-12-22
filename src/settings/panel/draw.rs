@@ -8,7 +8,7 @@ use crate::editor::Point;
 use crate::i18n::SettingsKey as K;
 use crate::overlay::geometry::SelRect;
 use crate::overlay::shape::{paint_of, rounded_rect};
-use crate::render::text as dwrite;
+use crate::render::{icon, text as dwrite};
 
 use super::Panel;
 use super::controls::{Item, Layout, NAV_W, RowId, RowKind, Section};
@@ -175,8 +175,16 @@ fn draw_row(pixmap: &mut Pixmap, panel: &Panel, row: &super::controls::Row, idx:
         let ly = row.rect.y as f32 + (row.rect.h as f32 - size * 1.2) / 2.0;
         // 开关行文案跟状态走（ADR 0036）：关闭态写默认行为，开启态写被打开的那个行为，
         // 否则用户看不出「开」到底是哪个含义。
-        let label = toggle_label(row.id, &panel.config).unwrap_or(row.label);
-        draw_text(pixmap, lx, ly, label, size, p.text);
+        let (x, label) = if let RowId::Recognition(super::recognition::Pref::Tool(i)) = row.id {
+            let tool = panel.config.recognition.order[i];
+            let cy = (row.rect.y + row.rect.h / 2) as f32;
+            icon::draw_menu_icon(pixmap, tool.icon(), lx, cy, s, p.icon);
+            super::recognition::draw_arrows(pixmap, panel, row, i);
+            (lx + icon::MENU_GUTTER * s, tool.label().t())
+        } else {
+            (lx, toggle_label(row.id, &panel.config).unwrap_or(row.label))
+        };
+        draw_text(pixmap, x, ly, label, size, p.text);
     }
     match row.kind {
         RowKind::Toggle => super::widgets::draw_toggle(pixmap, panel, row),

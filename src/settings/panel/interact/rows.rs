@@ -13,6 +13,7 @@ impl Panel {
     /// 点中一行之后按 ID 分发动作（导航 / 子页签 / 快捷键行 / 保存页已在上层处理）。
     pub(super) fn click_row(&mut self, id: RowId) {
         match id {
+            RowId::Recognition(k) => super::super::recognition::click(self, k),
             // 连按两次退出（OUT-3，issue #120）：下次截图生效
             RowId::ConfirmCancel => {
                 self.end_capture();

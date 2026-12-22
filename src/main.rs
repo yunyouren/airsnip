@@ -17,9 +17,14 @@ pub mod perf;
 pub mod pin;
 pub mod render;
 pub mod settings;
+mod studio;
 pub mod theme;
 pub mod update;
 
 fn main() {
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--history")) {
+        studio::history_entry();
+        return;
+    }
     std::process::exit(app::run());
 }

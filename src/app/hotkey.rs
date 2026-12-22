@@ -19,6 +19,7 @@ impl App {
             let _ = UnregisterHotKey(Some(self.hwnd), ID_HOTKEY_SHOT);
             let _ = UnregisterHotKey(Some(self.hwnd), ID_HOTKEY_PIN);
         }
+        super::snip_key::remove();
         let hk = &self.config.hotkey;
         use crate::i18n::AppKey as A;
         self.register_one(
@@ -44,6 +45,14 @@ impl App {
         if !ok {
             let err = unsafe { GetLastError() };
             use crate::i18n::{self, AppKey as A};
+            if err.0 == ERROR_HOTKEY_ALREADY_REGISTERED
+                && id == ID_HOTKEY_SHOT
+                && key == 0x53
+                && modifiers == (MOD_WIN.0 | MOD_SHIFT.0)
+                && super::snip_key::install(self.hwnd)
+            {
+                return;
+            }
             let code = err.0.to_string();
             let text = if err.0 == ERROR_HOTKEY_ALREADY_REGISTERED {
                 i18n::fill(A::HotkeyTaken.text(), &[("name", name)])

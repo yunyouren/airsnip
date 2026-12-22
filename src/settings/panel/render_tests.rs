@@ -20,7 +20,8 @@ fn panel_for_test(section: Section, theme: crate::theme::Theme, group: KeyGroup)
 /// 真渲染一页；`AIRSNIP_PANEL_DUMP` 时落盘 PNG。
 fn paint(panel: &Panel) -> (tiny_skia::Pixmap, Layout) {
     let layout = panel.layout();
-    let mut pm = tiny_skia::Pixmap::new(PANEL_W as u32, layout.height as u32).expect("画布");
+    let width = (PANEL_W as f32 * panel.scale) as u32;
+    let mut pm = tiny_skia::Pixmap::new(width, layout.height as u32).expect("画布");
     render(&mut pm, panel, &layout);
     if std::env::var_os("AIRSNIP_PANEL_DUMP").is_some() {
         let path = std::env::temp_dir().join(format!(
@@ -318,5 +319,67 @@ fn about_page_paints_update_mode_select() {
             "{theme:?} 更新模式行右侧空白：控件区没画出下拉（{:?}）",
             row.control
         );
+    }
+}
+
+#[test]
+fn native_recognition_pages_render() {
+    for section in [Section::Recognition, Section::Archive, Section::RecognitionMenu] {
+        for theme in [crate::theme::Theme::Dark, crate::theme::Theme::Light] {
+            let p = panel_for_test(section, theme, KeyGroup::Capture);
+            let (pm, layout) = paint(&p);
+            assert!(layout.height > 200);
+            if let Some(dir) = std::env::var_os("AIRSNIP_TOOL_DUMP") {
+                let name = format!("panel-{section:?}-{theme:?}.png");
+                pm.save_png(std::path::PathBuf::from(dir).join(name)).unwrap();
+            }
+        }
+    }
+}
+
+/// SYS-10. The same tool must keep its icon after a reorder, even if hidden.
+#[test]
+fn recognition_icons_follow_their_tools() {
+    use crate::overlay::geometry::SelRect;
+    use crate::settings::recognition::Tool;
+    use crate::theme::Theme;
+    for theme in [Theme::Light, Theme::Dark] {
+        for scale in [1.0, 1.25, 1.5, 1.75, 2.0] {
+            let mut p = panel_for_test(Section::RecognitionMenu, theme, KeyGroup::Capture);
+            p.scale = scale;
+            let icons = |panel: &Panel| {
+                let (pm, layout) = paint(panel);
+                let mut icons = Vec::new();
+                for item in layout.items {
+                    let Item::Row(r) = item else { continue };
+                    let x = r.rect.x + r.label_pad;
+                    let left = |offset: f32| x + (offset * scale) as i32;
+                    let area = |a, b| SelRect {
+                        x: left(a),
+                        w: left(b) - left(a),
+                        ..r.rect
+                    };
+                    let bg = panel.palette.bg;
+                    assert!(ink_of(&pm, area(0., 19.), bg) > 10, "missing icon: {:?}", r.id);
+                    assert_eq!(ink_of(&pm, area(20., 27.), bg), 0, "missing icon gap: {:?}", r.id);
+                    assert!(ink_of(&pm, area(29., 120.), bg) > 10, "missing label: {:?}", r.id);
+                    let mut glyph = Vec::new();
+                    for y in r.rect.y..r.rect.y + r.rect.h {
+                        for x in left(0.)..left(19.) {
+                            glyph.push(pm.pixel(x as u32, y as u32).unwrap());
+                        }
+                    }
+                    assert!(!icons.contains(&glyph), "repeated icon: {:?}", r.id);
+                    icons.push(glyph);
+                }
+                assert_eq!(icons.len(), Tool::ALL.len());
+                icons
+            };
+            let mut expected = icons(&p);
+            p.config.recognition.hidden.push(Tool::Text);
+            p.config.recognition.order.reverse();
+            expected.reverse();
+            assert_eq!(icons(&p), expected);
+        }
     }
 }

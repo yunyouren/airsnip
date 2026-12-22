@@ -197,7 +197,7 @@ impl Overlay {
             ime_old: HIMC(std::ptr::null_mut()),
             main_hwnd: HWND::default(),
             cancelled: false,
-            copy_pending: false,
+            copy_pending: None,
             viewport: None,
             mem_dc,
             dib_bmp,

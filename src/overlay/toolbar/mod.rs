@@ -142,6 +142,8 @@ pub enum Action {
     /// M4：把当前选区作为滚动视口，进入长截图拼接（长截图键同效，默认 S）。
     Longshot,
     /// OUT-1：复制选区到剪贴板（Enter / Ctrl+C 同效）。
+    Ocr,
+    Studio,
     Copy,
     /// OUT-2：按配置的目录与格式保存（Ctrl+S 同效）。
     Save,
@@ -488,22 +490,15 @@ mod tests {
         }
     }
 
-    /// 已知限制（EDT-16）：工具栏比屏幕还宽时只能从左边距开始画，右侧被裁（**不**引入换行、
-    /// 也**不**改为右对齐）。这是「工具栏元素全可见」的副作用，已写入 README「已知限制」
-    /// 与 ADR 0033：用户的出路是隐藏不用的元素（见下一条测试）。
-    /// 用 1280×720@200%：加线型格子（EDT-18）后 1366×768@200% 也会超出一格
-    /// （维护者明确不考虑该组合），更小的屏更是必超。
     #[test]
-    fn bar_wider_than_screen_is_left_aligned() {
-        let (vw, vh) = (1280, 720);
-        let ui = Ui::from_dpi(192);
-        let bar = layout(sel(100, 100, 400, 300), vw, vh, &all(), true, ui);
-        assert!(bar.rect.w > vw, "该组合下工具栏确实比屏幕宽：{}", bar.rect.w);
-        assert_eq!(bar.rect.x, ui.px(4.0), "不得从负坐标开始画（右侧被裁而非左侧）");
-        assert!(
-            bar.rect.y >= 0 && bar.rect.y + bar.rect.h <= vh,
-            "纵向仍应完整落在屏幕内"
-        );
+    fn compact_toolbar_keeps_ocr_visible() {
+        for width in [1280, 1366] {
+            let bar = layout(sel(100, 100, 400, 300), width, 720, &all(), true, Ui::from_dpi(192));
+            assert!(bar.rect.x >= 0 && bar.rect.x + bar.rect.w <= width);
+            for target in [Action::Ocr, Action::Studio, Action::QuickSave] {
+                assert!(bar.hits.iter().any(|(r, a)| *a == target && r.x + r.w <= width));
+            }
+        }
     }
 
     /// 同上的出路（EDT-16 R1）：隐藏整组后工具栏重新放得下，且仍不越出左边距。
@@ -540,7 +535,7 @@ mod tests {
         }
         // 元素顺序与数量（EDT-7 工具栏结构 + ADR 0036 移动按钮 + EDT-4 第二行）
         let actions: Vec<Action> = bar.hits.iter().map(|(_, a)| *a).collect();
-        assert_eq!(actions.len(), 30);
+        assert_eq!(actions.len(), 32);
         // ADR 0036：「移动」排在工具组首位，框选完成后高亮的就是它
         assert_eq!(actions[0], Action::Move);
         assert_eq!(actions[1..12], Tool::ALL.map(Action::Tool));
@@ -556,12 +551,14 @@ mod tests {
         assert_eq!(actions[18], Action::Redo);
         assert_eq!(actions[19], Action::Pin);
         assert_eq!(actions[20], Action::Longshot);
-        assert_eq!(actions[21], Action::Copy);
-        assert_eq!(actions[22], Action::Save);
+        assert_eq!(actions[21], Action::Ocr);
+        assert_eq!(actions[22], Action::Studio);
+        assert_eq!(actions[23], Action::Copy);
+        assert_eq!(actions[24], Action::Save);
         // OUT-2 / ADR 0041：文件组末尾新增快速保存
-        assert_eq!(actions[23], Action::QuickSave);
+        assert_eq!(actions[25], Action::QuickSave);
         assert_eq!(
-            actions[24..],
+            actions[26..],
             [
                 Action::FontPick,
                 Action::ToggleBold,
@@ -579,7 +576,7 @@ mod tests {
         let bar = layout(sel(100, 100, 400, 300), 2560, 1440, &all(), false, base());
         assert!(bar.second.is_none());
         assert_eq!(bar.rect.h, base().px(H_BASE));
-        assert_eq!(bar.hits.len(), 24);
+        assert_eq!(bar.hits.len(), 26);
     }
 
     /// 隐藏的元素不再有命中区，工具栏宽度随之变窄（R1/R2）。
@@ -611,6 +608,20 @@ mod tests {
         assert_eq!(thin.hits.len(), full.hits.len() - 3);
     }
 
+    #[test]
+    fn ocr_menu_has_its_own_visibility() {
+        let s = sel(100, 100, 400, 300);
+        let mut vis = all();
+        vis.set_visible(ToolbarSlot::Copy, false);
+        let bar = layout(s, 2560, 1440, &vis, false, base());
+        assert!(bar.hits.iter().any(|it| it.1 == Action::Ocr));
+        assert!(bar.hits.iter().any(|it| it.1 == Action::Studio));
+        vis.set_visible(ToolbarSlot::Recognition, false);
+        vis.set_visible(ToolbarSlot::Copy, true);
+        let bar = layout(s, 2560, 1440, &vis, false, base());
+        assert!(!bar.hits.iter().any(|it| matches!(it.1, Action::Ocr | Action::Studio)));
+        assert!(bar.hits.iter().any(|it| it.1 == Action::Copy));
+    }
     /// 全部元素隐藏 → 没有工具栏（R4）；只剩一个元素时仍照常布局。
     #[test]
     fn all_hidden_means_no_toolbar() {

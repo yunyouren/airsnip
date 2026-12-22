@@ -46,6 +46,8 @@ fn labels_cover_first_row_only() {
         Action::Redo,
         Action::Pin,
         Action::Longshot,
+        Action::Ocr,
+        Action::Studio,
         Action::Copy,
         Action::Save,
         // OUT-2 / ADR 0041：「快存」也得有提示（否则鼠标悬停什么也不说，

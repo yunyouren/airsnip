@@ -14,6 +14,7 @@ mod interact;
 mod keycap;
 mod link;
 // 离屏渲染测试（ADR 0041）：只在测试构建里编译
+mod recognition;
 #[cfg(test)]
 mod render_tests;
 mod reward;

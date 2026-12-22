@@ -21,6 +21,7 @@ use super::draw::draw_right_text;
 /// （`RowId::KeyHints` 就这么漏了，见 `every_toggle_row_has_a_state_mapping`。）
 pub(super) fn toggle_on(panel: &Panel, id: RowId) -> Option<bool> {
     Some(match id {
+        RowId::Recognition(k) => super::recognition::toggle(panel, k),
         RowId::Autostart => panel.autostart_state.shows_enabled(),
         RowId::ConfirmCancel => panel.config.confirm_cancel,
         // 贴图位置（M2b）：开 = 屏幕中间，关 = 截图原位置
@@ -124,6 +125,7 @@ pub(super) fn draw_readonly(pixmap: &mut Pixmap, panel: &Panel, row: &Row) {
         return;
     }
     let text = match row.id {
+        RowId::Recognition(_) => "",
         RowId::Widenote => K::KeyModifierNote.text(),
         _ => "",
     };

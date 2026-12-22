@@ -420,3 +420,12 @@ fn badge_mark_defaults_and_roundtrip() {
     assert_eq!(back.badge_mark, crate::editor::BadgeMark::Cross);
     assert!(text.contains("badge_mark = \"cross\""), "{text}");
 }
+
+#[test]
+fn minimal_ocr_profile() {
+    let cfg: Config = toml::from_str(include_str!("ocr-default.toml")).unwrap();
+    let hk = cfg.hotkey;
+    assert_eq!((hk.screenshot_key, hk.screenshot_modifiers), (83, 12));
+    assert_eq!((hk.pin_key, hk.recapture_key, hk.longshot_key), (0, 0, 0));
+    assert_eq!(cfg.tool_keys.text, 0);
+}

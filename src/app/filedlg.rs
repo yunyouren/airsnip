@@ -178,6 +178,27 @@ pub fn pick_image_file(owner: HWND) -> Option<PathBuf> {
     }
 }
 
+/// OCR-15: explicit document format, separate from the image filters.
+pub fn document(owner: HWND, ext: &str) -> Option<PathBuf> {
+    let _com = ComGuard::new();
+    unsafe {
+        let dlg: IFileSaveDialog = CoCreateInstance(&CLSID_FILE_SAVE_DIALOG, None, CLSCTX_ALL).ok()?;
+        dlg.SetOptions(dlg.GetOptions().ok()? | FOS_FORCEFILESYSTEM | FOS_OVERWRITEPROMPT | FOS_PATHMUSTEXIST)
+            .ok()?;
+        let filter = HSTRING::from(format!("*.{ext}"));
+        let label = HSTRING::from(ext.to_uppercase());
+        dlg.SetFileTypes(&[COMDLG_FILTERSPEC {
+            pszName: PCWSTR(label.as_ptr()),
+            pszSpec: PCWSTR(filter.as_ptr()),
+        }])
+        .ok()?;
+        dlg.SetDefaultExtension(&HSTRING::from(ext)).ok()?;
+        dlg.SetFileName(&HSTRING::from(format!("AirSnip.{ext}"))).ok()?;
+        dlg.Show(Some(owner)).ok()?;
+        item_path(&dlg.GetResult().ok()?)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

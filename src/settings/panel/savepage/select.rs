@@ -19,6 +19,7 @@ use super::super::draw::draw_text;
 /// 下拉候选（顺序即列表顺序，索引用于写回）。
 pub(super) fn select_options(id: RowId) -> Vec<&'static str> {
     match id {
+        RowId::Recognition(k) => super::super::recognition::choices(k),
         RowId::QuickFormat => SaveFormat::ALL.iter().map(|f| f.title()).collect(),
         RowId::QuickOnExist => ExistingFile::ALL.iter().map(|e| e.title()).collect(),
         // 界面语言（I18N-1 / ADR 0047）：「跟随系统」随界面语言翻译，语言自称不翻译
@@ -40,6 +41,7 @@ fn lang_label(pref: LangPref) -> &'static str {
 /// 当前选中的下标。
 pub(super) fn select_index(panel: &Panel, id: RowId) -> usize {
     match id {
+        RowId::Recognition(k) => super::super::recognition::index(panel, k),
         RowId::QuickFormat => SaveFormat::ALL
             .iter()
             .position(|f| *f == panel.config.quick_save.format)
@@ -73,6 +75,7 @@ pub(super) fn select_value(panel: &Panel, id: RowId) -> &'static str {
 /// 写回选中项（并标记待应用）。
 pub(super) fn apply_option(panel: &mut Panel, id: RowId, index: usize) {
     match id {
+        RowId::Recognition(k) => super::super::recognition::apply(panel, k, index),
         RowId::QuickFormat => match SaveFormat::ALL.get(index) {
             Some(f) => panel.config.quick_save.format = *f,
             None => return,

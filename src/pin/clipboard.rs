@@ -20,7 +20,7 @@ use windows::core::w;
 
 /// 剪贴板读图错误（ADR 0028）：区分「没有图片」与真正的读取异常。
 /// 「没有图片」是常见情况（复制了文字就按贴图键），调用方应静默忽略。
-pub(super) enum ReadError {
+pub(crate) enum ReadError {
     /// 剪贴板里没有任何图片格式。
     NoImage,
     /// 其它失败（无法打开剪贴板 / 图片损坏）。
@@ -28,7 +28,7 @@ pub(super) enum ReadError {
 }
 
 /// 读取剪贴板图片，失败返回 [`ReadError`]（格式不支持 / 内容损坏）。
-pub(super) fn read_image() -> Result<Pixmap, ReadError> {
+pub(crate) fn read_image() -> Result<Pixmap, ReadError> {
     unsafe {
         if OpenClipboard(None).is_err() {
             return Err(ReadError::Failed(

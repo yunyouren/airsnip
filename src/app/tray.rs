@@ -149,21 +149,31 @@ impl App {
         use crate::i18n::AppKey as A;
         let items = vec![
             popmenu::Item {
+                icon: None,
                 id: IDM_SHOT,
                 text: A::TrayCapture.text(),
                 separator_before: false,
             },
             popmenu::Item {
+                icon: None,
                 id: IDM_PIN,
                 text: A::TrayPinFromClipboard.text(),
                 separator_before: false,
             },
             popmenu::Item {
+                icon: None,
+                id: super::IDM_HISTORY,
+                text: crate::i18n::studio::L::History.t(),
+                separator_before: true,
+            },
+            popmenu::Item {
+                icon: None,
                 id: IDM_SETTINGS,
                 text: A::TraySettings.text(),
                 separator_before: true,
             },
             popmenu::Item {
+                icon: None,
                 id: IDM_EXIT,
                 text: A::TrayQuit.text(),
                 separator_before: false,
@@ -181,6 +191,7 @@ impl App {
             IDM_SHOT => self.start_capture(),
             // 热键被清空时的贴图退路（PIN-2）
             IDM_PIN => crate::pin::from_clipboard(self.hinstance, self.config.pin_position, self.config.pin_border),
+            super::IDM_HISTORY => crate::studio::open_history(),
             IDM_SETTINGS => self.open_settings(),
             IDM_EXIT => {
                 // 用户主动退出：若静默更新已暂存且校验通过，先启动替换脚本再关闭窗口

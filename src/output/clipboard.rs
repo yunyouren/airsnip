@@ -123,6 +123,7 @@ mod tests {
     /// 写入后读回（不硬断言：剪贴板是全局共享资源，与其它用例 / 其它程序竞争时
     /// 内容可能被覆盖，与既有图片剪贴板用例保持同一尺度）。
     #[test]
+    #[ignore = "Manual only: replaces the current Windows clipboard"]
     fn text_clipboard_write_then_read() {
         let _guard = crate::output::clipboard::test_lock();
         let text = "AirSnip 轻截 · 快速保存 roundtrip";

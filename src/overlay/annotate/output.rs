@@ -2,8 +2,6 @@
 //! 标注输出入口（OUT-1/OUT-2、PIN-1、M4）：复制 / 保存 / 贴图 / 长截图。
 //! 从 `annotate` 拆出，控制单文件规模；状态、工具栏动作与取消见 `super`。
 
-use std::sync::Mutex;
-
 use windows::Win32::Foundation::{GlobalFree, HWND, LPARAM, WPARAM};
 use windows::Win32::System::Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalUnlock};
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -23,9 +21,6 @@ pub(in crate::overlay) const COPY_WAIT_TIMER_ID: usize = 8;
 /// 等待回包的最长时间（毫秒）。`CF_DIB` 落锁正常几十毫秒，4K 也远在这之内；
 /// 超时后照样关闭，用户不会卡在截图里。
 const COPY_WAIT_TIMEOUT_MS: u32 = 3000;
-
-/// 后台线程的结果（静态槽：回包消息只带信号，不塞跨线程字符串指针）。
-static COPY_REPLY: Mutex<Option<Result<(), String>>> = Mutex::new(None);
 
 /// 覆盖层画布坐标 → 屏幕坐标（物理像素）。
 ///
@@ -125,18 +120,19 @@ impl super::super::Overlay {
             return;
         };
         // 在途期间连按 Enter / Ctrl+C 不再重复触发（否则会多次写剪贴板）
-        if self.copy_pending {
+        if self.copy_pending.is_some() {
             return;
         }
         let Some(cropped) = self.baked_selection(sel) else {
             return;
         };
-        self.copy_pending = true;
+        let (tx, rx) = std::sync::mpsc::channel();
+        self.copy_pending = Some(rx);
         let hwnd = self.hwnd.0 as usize;
         std::thread::spawn(move || {
-            let result = output::copy_to_clipboard(&cropped);
-            if let Ok(mut g) = self::COPY_REPLY.lock() {
-                *g = Some(result);
+            let result = output::copy_to_clipboard(&cropped).map(|_| crate::studio::history(&cropped));
+            if tx.send(result).is_err() {
+                return;
             }
             // **无论成败都回包**：失败不回包会让覆盖层一直等到超时
             unsafe {
@@ -151,15 +147,15 @@ impl super::super::Overlay {
 
     /// 剪贴板写完的回包（`WM_COPY_DONE`）：收定时器 → 报错（若有）→ 关闭覆盖层。
     pub(in crate::overlay) fn on_copy_done(&mut self) {
-        if !self.copy_pending {
-            return; // 超时分支已经收过尾了
-        }
-        self.copy_pending = false;
+        // 每次请求独享通道，取消或超时后丢弃迟到的 OCR 结果。
+        let Some(reply) = self.copy_pending.as_ref().and_then(|rx| rx.try_recv().ok()) else {
+            return;
+        };
+        self.copy_pending = None;
         unsafe {
             let _ = KillTimer(Some(self.hwnd), COPY_WAIT_TIMER_ID);
         }
-        let reply = self::COPY_REPLY.lock().ok().and_then(|mut g| g.take());
-        if let Some(Err(e)) = reply {
+        if let Err(e) = reply {
             // 错误框挂主窗口：原先 owner 为 None 会弹一个无主窗口（不置前、关不掉）
             crate::app::message_box(
                 crate::app::main_window(),
@@ -176,15 +172,11 @@ impl super::super::Overlay {
 
     /// 等回包超时（`WM_TIMER`）：强制收尾，否则没回包时用户卡在截图里出不去。
     pub(in crate::overlay) fn on_copy_wait_timeout(&mut self) {
-        if !self.copy_pending {
+        if self.copy_pending.take().is_none() {
             return;
         }
         unsafe {
             let _ = KillTimer(Some(self.hwnd), COPY_WAIT_TIMER_ID);
-        }
-        self.copy_pending = false;
-        if let Ok(mut g) = self::COPY_REPLY.lock() {
-            *g = None;
         }
         self.cancelled = false;
         self.close();
@@ -247,6 +239,8 @@ impl super::super::Overlay {
                     ),
                     MB_OK | MB_ICONERROR,
                 );
+            } else {
+                crate::studio::history(&cropped);
             }
         });
         self.cancelled = false;

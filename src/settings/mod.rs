@@ -8,6 +8,7 @@ pub mod hotkey;
 mod load;
 pub mod panel;
 pub mod quick_save;
+pub mod recognition;
 mod swatch;
 pub mod toolbar;
 mod types;
@@ -35,6 +36,7 @@ pub struct Config {
     /// **容错反序列化**（`LangPref`）：旧配置的 `zh-CN` 与未来未知值都不能让整份配置回退默认。
     pub language: LangPref,
     pub theme: ThemeSetting,
+    pub recognition: recognition::Recognition,
     pub hotkey: HotkeyConfig,
     /// 覆盖层工具切换键（M3）。
     pub tool_keys: ToolKeys,
@@ -109,6 +111,7 @@ impl Default for Config {
         Self {
             language: LangPref::Auto,
             theme: ThemeSetting::Follow,
+            recognition: recognition::Recognition::default(),
             hotkey: HotkeyConfig::default(),
             tool_keys: ToolKeys::default(),
             hotkey_warned: false,

@@ -49,7 +49,17 @@ pub(super) fn draw(pixmap: &mut Pixmap, panel: &Panel, row: &Row) {
     match row.id {
         // 下拉行：保存页的格式 / 同名策略、通用页的界面语言（I18N-1 / ADR 0047）、
         // 关于页的更新模式（SYS-7 / ADR 0061）
-        RowId::QuickFormat | RowId::QuickOnExist | RowId::Lang | RowId::AutoCheckUpdate => {
+        RowId::Recognition(
+            super::recognition::Pref::Engine
+            | super::recognition::Pref::Idle
+            | super::recognition::Pref::Limit
+            | super::recognition::Pref::Days
+            | super::recognition::Pref::Direction,
+        )
+        | RowId::QuickFormat
+        | RowId::QuickOnExist
+        | RowId::Lang
+        | RowId::AutoCheckUpdate => {
             let open = panel.open_select == Some(row.id);
             select::draw_select(pixmap, panel, row, select::select_value(panel, row.id), open);
         }
@@ -111,7 +121,17 @@ pub(super) fn on_click(panel: &mut Panel, id: RowId) -> bool {
             }
         }
         // 下拉：点开列表（再点一次收起），选项由 `on_list_click` 写回
-        RowId::QuickFormat | RowId::QuickOnExist | RowId::Lang | RowId::AutoCheckUpdate => {
+        RowId::Recognition(
+            super::recognition::Pref::Engine
+            | super::recognition::Pref::Idle
+            | super::recognition::Pref::Limit
+            | super::recognition::Pref::Days
+            | super::recognition::Pref::Direction,
+        )
+        | RowId::QuickFormat
+        | RowId::QuickOnExist
+        | RowId::Lang
+        | RowId::AutoCheckUpdate => {
             panel.open_select = if panel.open_select == Some(id) { None } else { Some(id) };
             panel.select_hover = None;
         }

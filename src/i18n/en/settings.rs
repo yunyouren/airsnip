@@ -64,6 +64,7 @@ pub(in crate::i18n) fn settings(k: SettingsKey) -> &'static str {
         SlotTextRow => "Font row",
         SlotPin => "Pin",
         SlotLongshot => "Long shot",
+        SlotRecognition => "OCR",
         SlotCopy => "Copy",
         SlotSave => "Save",
         SlotQuickSave => "Quick save",

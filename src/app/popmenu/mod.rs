@@ -7,11 +7,8 @@
 mod draw;
 mod wnd;
 
-use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT, SIZE, WPARAM};
-use windows::Win32::Graphics::Gdi::{
-    DEFAULT_GUI_FONT, DeleteDC, DeleteObject, GetDC, GetStockObject, GetTextExtentPoint32W, HBITMAP, HDC, ReleaseDC,
-    SelectObject,
-};
+use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT, WPARAM};
+use windows::Win32::Graphics::Gdi::{DeleteDC, DeleteObject, HBITMAP, HDC};
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
 use windows::Win32::UI::Input::KeyboardAndMouse::SetFocus;
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -33,6 +30,7 @@ const MIN_W: i32 = 150;
 
 /// 菜单项。
 pub struct Item {
+    pub icon: Option<crate::render::icon::Icon>,
     pub id: usize,
     pub text: &'static str,
     /// true 时在本项上方绘制分隔线。
@@ -81,36 +79,37 @@ pub(super) fn popup_origin(pt: POINT, w: i32, h: i32, work: RECT) -> (i32, i32) 
 
 /// 弹出菜单并阻塞，返回双击选择的菜单项 id（未选择返回 None）。
 pub fn popup(owner: HWND, items: Vec<Item>, palette: &'static crate::theme::Palette) -> Option<usize> {
-    let scale = unsafe { GetDpiForWindow(owner) as f32 / 96.0 };
+    anchored(owner, items, palette, None)
+}
+
+/// A toolbar dropdown grows away from the button, flipping near the edge of its monitor.
+pub fn anchored(
+    owner: HWND,
+    items: Vec<Item>,
+    palette: &'static crate::theme::Palette,
+    anchor: Option<RECT>,
+) -> Option<usize> {
+    if items.is_empty() {
+        return None;
+    }
+    let scale = unsafe { GetDpiForWindow(owner) as f32 / 96.0 }.max(1.);
+
     let item_h = (ITEM_H as f32 * scale) as i32;
     let sep_h = (SEP_H as f32 * scale) as i32;
     let pad_x = (PAD_X as f32 * scale) as i32;
 
-    // 测量文本宽度（默认 UI 字体）决定菜单宽
-    let hdc = unsafe { GetDC(Some(owner)) };
-    let max_w = {
-        let font = unsafe { GetStockObject(DEFAULT_GUI_FONT) };
-        unsafe {
-            let _ = SelectObject(hdc, font.into());
-        }
-        let mut mw = 0i32;
-        for it in &items {
-            if it.text.is_empty() {
-                continue;
-            }
-            let buf: Vec<u16> = it.text.encode_utf16().collect();
-            let mut sz = SIZE::default();
-            unsafe {
-                let _ = GetTextExtentPoint32W(hdc, &buf, &mut sz);
-            }
-            mw = mw.max(sz.cx);
-        }
-        mw
+    let spec = crate::render::text::FontSpec::new(15. * scale);
+    let max_w = items
+        .iter()
+        .map(|it| crate::render::text::measure(it.text, &spec).0.ceil() as i32)
+        .max()
+        .unwrap_or(0);
+    let gutter = if items.iter().any(|it| it.icon.is_some()) {
+        (crate::render::icon::MENU_GUTTER * scale) as i32
+    } else {
+        0
     };
-    unsafe {
-        let _ = ReleaseDC(Some(owner), hdc);
-    }
-    let w = (max_w + pad_x * 2).max(MIN_W);
+    let w = (max_w + 2 * pad_x + gutter).max((MIN_W as f32 * scale) as i32);
     let mut ys = Vec::with_capacity(items.len());
     let mut y = 0i32;
     for it in &items {
@@ -129,7 +128,22 @@ pub fn popup(owner: HWND, items: Vec<Item>, palette: &'static crate::theme::Pale
     }
     // 多屏：用光标所在显示器的工作区，而不是主屏尺寸（否则副屏菜单被夹回主屏）
     let work = crate::app::work_area_at(pt.x, pt.y);
-    let (x, ypos) = popup_origin(pt, w, h, work);
+    let (x, ypos) = if let Some(a) = anchor {
+        let work = crate::app::work_area_at(a.left, a.top);
+        let gap = (5. * scale) as i32;
+        let below = a.bottom + gap;
+        let y = if below + h <= work.bottom {
+            below
+        } else {
+            a.top - gap - h
+        };
+        (
+            a.left.clamp(work.left, (work.right - w).max(work.left)),
+            y.clamp(work.top, (work.bottom - h).max(work.top)),
+        )
+    } else {
+        popup_origin(pt, w, h, work)
+    };
 
     let hwnd = match wnd::create_window(owner, x, ypos, w, h) {
         Ok(h) => h,
@@ -176,6 +190,9 @@ pub fn popup(owner: HWND, items: Vec<Item>, palette: &'static crate::theme::Pale
             0,
             SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
         );
+        if anchor.is_some() {
+            let _ = SetForegroundWindow(hwnd);
+        }
         let _ = SetFocus(Some(hwnd));
     }
     unsafe {

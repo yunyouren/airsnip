@@ -37,6 +37,11 @@ pub(super) fn on_context_menu(win: &mut PinWindow) {
         let _ = AppendMenuW(menu, MF_STRING, IDM_PIN_COPY, PCWSTR(labels[1].as_ptr()));
         let _ = AppendMenuW(menu, MF_STRING, IDM_PIN_SAVE, PCWSTR(labels[2].as_ptr()));
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
+        for tool in crate::settings::recognition::Recognition::load().visible() {
+            let label = windows::core::HSTRING::from(tool.label().t());
+            let _ = AppendMenuW(menu, MF_STRING, 42000 + tool as usize, &label);
+        }
+        let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
         let _ = AppendMenuW(menu, MF_STRING, IDM_PIN_CLOSE, PCWSTR(labels[3].as_ptr()));
         let _ = AppendMenuW(menu, MF_STRING, IDM_PIN_CLOSE_ALL, PCWSTR(labels[4].as_ptr()));
         let cmd = TrackPopupMenu(
@@ -54,9 +59,23 @@ pub(super) fn on_context_menu(win: &mut PinWindow) {
     match selected {
         // 进入标注编辑（ADR 0028，issue #56）：与贴图内按空格等价
         IDM_PIN_EDIT => super::request_edit(hwnd),
+        id if (42000..42000 + crate::settings::recognition::Tool::ALL.len()).contains(&id) => {
+            if let Some(pm) = win.export_content() {
+                let origin = (
+                    win.win_origin.0,
+                    win.win_origin.1,
+                    pm.width() as i32,
+                    pm.height() as i32,
+                );
+                crate::studio::open(crate::settings::recognition::Tool::ALL[selected - 42000], pm, origin);
+            }
+        }
         IDM_PIN_COPY => {
             if let Some(pm) = win.export_content() {
                 std::thread::spawn(move || {
+                    if crate::settings::recognition::Recognition::load().history {
+                        crate::studio::history(&pm);
+                    }
                     if let Err(e) = crate::output::copy_to_clipboard(&pm) {
                         crate::app::message_box(
                             crate::app::main_window(),

@@ -5,6 +5,7 @@
 
 mod actions;
 pub mod autostart;
+pub(crate) mod child;
 pub(crate) mod elevation;
 pub mod filedlg;
 pub(crate) mod hotkey;
@@ -12,6 +13,7 @@ pub(crate) mod mouse;
 pub mod open;
 mod pin_edit;
 pub mod popmenu;
+mod snip_key;
 mod tray;
 mod wndproc;
 
@@ -85,6 +87,7 @@ pub const IDM_SHOT: usize = 40001;
 pub const IDM_PIN: usize = 40002;
 pub const IDM_SETTINGS: usize = 40003;
 pub const IDM_EXIT: usize = 40004;
+pub const IDM_HISTORY: usize = 40005;
 
 /// 启动后延迟检查更新的定时器 id（SYS-7）：一次性触发后立即 KillTimer，不常驻轮询。
 pub const TIMER_UPDATE_CHECK: usize = 0x7B01;
@@ -149,6 +152,9 @@ pub fn run() -> i32 {
     app.ensure_tray();
     app.maybe_warn_no_modifier_clash();
     app.register_hotkeys();
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--history")) {
+        crate::studio::open_history();
+    }
     // 鼠标键热键（SYS-2，ADR 0019）：RegisterHotKey 不支持，改订阅 Raw Input
     mouse::install(hwnd, mouse::wanted(&app.config.hotkey));
     // 更新检查的后台线程要通知主窗口弹气泡（SYS-7）
@@ -176,6 +182,8 @@ pub fn run() -> i32 {
     // 窗口随 WM_CLOSE 销毁（WM_DESTROY → PostQuitMessage 退出循环），这时
     // 不能再经 GetWindowLongPtrW 取回 Box（句柄已无效，返回值不可靠），
     // 直接用局部变量恢复 Box 并移除托盘图标。
+    snip_key::remove();
+    crate::overlay::shutdown_ocr();
     app.remove_tray();
     0
 }

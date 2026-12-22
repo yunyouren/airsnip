@@ -72,6 +72,7 @@ keys!(
         SlotTextRow,
         SlotPin,
         SlotLongshot,
+        SlotRecognition,
         SlotCopy,
         SlotSave,
         SlotQuickSave,

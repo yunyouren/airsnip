@@ -80,6 +80,7 @@ fn item_of(slot: ToolbarSlot, ui: Ui) -> Option<(Action, i32, i32)> {
         ToolbarSlot::Redo => (Action::Redo, btn, btn),
         ToolbarSlot::Pin => (Action::Pin, btn, btn),
         ToolbarSlot::Longshot => (Action::Longshot, btn, btn),
+        ToolbarSlot::Recognition => (Action::Ocr, btn, btn),
         ToolbarSlot::Copy => (Action::Copy, btn, btn),
         ToolbarSlot::Save => (Action::Save, btn, btn),
         ToolbarSlot::QuickSave => (Action::QuickSave, btn, btn),
@@ -130,6 +131,10 @@ pub fn layout_ex(
             let x = c.next(w);
             let y = (row_h - h) / 2;
             hits.push((SelRect { x, y, w, h }, action));
+            if action == Action::Ocr {
+                let w = ui.px(15.);
+                hits.push((SelRect { x: c.next(w), y, w, h }, Action::Studio));
+            }
         }
         if let Some(x) = first_x {
             if groups_drawn > 0 {
@@ -222,6 +227,12 @@ pub fn layout_ex(
         w: screen_w,
         h: screen_h,
     });
+    // 只缩小工具栏，避免高 DPI 下右侧的文件与识别按钮被截断。
+    let usable = bounds.w - 2 * ui.px(4.0);
+    if w > usable && ui.scale() > 1.0 {
+        let smaller = Ui::from_scale(ui.scale() * (usable as f32 / w as f32).min(0.97));
+        return layout_ex(sel, screen_w, screen_h, shown, smaller, limit);
+    }
     let (x, y) = place(sel, bounds, screen_h, total_h, w, shown.show_output, ui);
     // 元素全被隐藏（只剩第二行或什么都没有）时，`first` 是**零尺寸哨兵**：
     // 绘制侧只在 `dividers` 非空时读 `first.y` / `first.h`，而 `dividers` 非空 ⟺ 第一行有元素。

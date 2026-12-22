@@ -9,7 +9,17 @@ pub mod text;
 
 /// 生成反馈文本（Markdown）。关于页按钮与调试都走这一个入口。
 pub fn report(config: &crate::settings::Config) -> String {
-    let info = sys::collect();
+    let mut info = sys::collect();
+    // SYS-8：可复制的反馈里隐藏用户目录，本机设置告警仍保留完整路径。
+    if let crate::app::autostart::AutostartState::PathMismatch { expected, actual } = &mut info.autostart {
+        for path in [expected, actual] {
+            *path = std::path::Path::new(path)
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned();
+        }
+    }
     // 界面缩放实际系数要按光标所在显示器解析（与覆盖层同一套规则，ADR 0016）
     let scale = crate::overlay::ui::Ui::resolve(config.ui_scale).scale();
     text::render(&info, config, scale)

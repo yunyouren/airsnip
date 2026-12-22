@@ -228,6 +228,7 @@ mod tests {
     /// 真实写一次：CF_DIB 必须落地，PNG 已不再影响成败（剪贴板是全局资源，
     /// 与其它用例 / 其它程序竞争时不硬断言内容）。
     #[test]
+    #[ignore = "Manual only: replaces the current Windows clipboard"]
     fn clipboard_write_returns_ok_and_leaves_dib() {
         use windows::Win32::System::DataExchange::IsClipboardFormatAvailable;
         let _guard = super::super::clipboard::test_lock();

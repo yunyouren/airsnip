@@ -12,7 +12,10 @@ mod color;
 mod exit;
 mod history;
 mod mode;
+pub(crate) mod ocr;
 mod output;
+mod paddle;
+pub(crate) use paddle::shutdown as shutdown_ocr;
 pub(super) mod style;
 mod water;
 

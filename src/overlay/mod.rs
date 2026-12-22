@@ -13,6 +13,7 @@
 //! > 空格移动选区 > （移动态）对象 / 选区平移 > Ctrl + 对象 > 选中对象框边 > 对象内部（绘制）> 空白绘制。
 
 mod annotate;
+pub(crate) use annotate::{ocr, shutdown_ocr};
 mod badgemenu;
 mod cancel_hint;
 mod control;
@@ -129,7 +130,7 @@ pub struct Overlay {
     /// 保存 / 快速保存的运行时状态（OUT-2 / ADR 0041）：键位、配置、在途与轻提示。
     quick: quicksave::QuickSave,
     /// 复制到剪贴板的在途标记（OUT-1）：true 时覆盖层等 `WM_COPY_DONE` 再关。
-    copy_pending: bool,
+    copy_pending: Option<std::sync::mpsc::Receiver<Result<(), String>>>,
     /// 工具栏可见性（EDT-16）：逐元素显隐；隐藏的工具 / 按钮不绘制，但快捷键与输出行为照旧。
     visibility: crate::settings::ToolbarConfig,
     /// 有未保存标注时取消先确认（OUT-3 / ADR 0027，设置项，issue #120）。

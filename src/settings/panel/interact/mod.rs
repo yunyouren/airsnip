@@ -119,6 +119,11 @@ impl Panel {
             return;
         };
         // 快捷键行（SYS-2）：点键帽进捕获、点右侧清除按钮直接清空
+        if let RowId::Recognition(super::recognition::Pref::Tool(i)) = id
+            && super::recognition::try_move(self, i, x)
+        {
+            return;
+        }
         if super::keycap::is_key_row(id) {
             match zone {
                 Zone::Clear => self.clear_key(id),

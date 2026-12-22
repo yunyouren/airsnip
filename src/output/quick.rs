@@ -358,6 +358,6 @@ mod tests {
     fn rendered_dir_handles_bare_names() {
         let d = rendered_dir(r"D:\shots\a.png");
         assert_eq!(d, PathBuf::from(r"D:\shots"));
-        assert!(rendered_dir("a.png").is_absolute() || rendered_dir("a.png").exists() || true);
+        assert_eq!(rendered_dir("a.png"), std::env::current_dir().unwrap());
     }
 }
