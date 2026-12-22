@@ -12,7 +12,8 @@ if (Test-Path $out) { throw 'Move previous dist/AirSnip-OCR before packaging' }
 New-Item -ItemType Directory $out | Out-Null
 Copy-Item target/release/airsnip.exe "$out/AirSnip-OCR.exe"
 Copy-Item target/release/airsnip.exe "dist/airsnip-v$version-win-x64.exe"
-Copy-Item target/release/airsnip-engine.exe,LICENSE,THIRD-PARTY.md,packaging/Models.cmd,packaging/models.ps1,packaging/models.json,packaging/engine.txt $out
+Copy-Item target/release/airsnip-engine.exe,LICENSE,THIRD-PARTY.md,packaging/Models.cmd,packaging/models.ps1,packaging/models.json,packaging/engine.txt,packaging/keys.txt,packaging/Apache-2.0.txt $out
 Compress-Archive $out "dist/AirSnip-OCR-$version-Portable-x64.zip" -Force
 & $Compiler "/DVersion=$version" packaging/airsnip.iss
 if ($LASTEXITCODE) { throw 'Inno Setup failed' }
+

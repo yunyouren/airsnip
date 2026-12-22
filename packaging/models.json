@@ -1,6 +1,42 @@
 {
-  "runtime": "B6CE5656819BE2ACFDC84007D8405316F4B91B82E58BE7ED2C48BDC501FD6A92",
-  "ocr": "01ACF3ECDF2C93E17F9CD7CC5213FAD6B8BD27EE33C1A7A91D27C040DA6AC176",
-  "formula": "BC484A840C155201CB38638860F9FD08E04D2FC9B2B42AE4760B0AF97A096EE9",
-  "translation": "08F4B8463CE086FF3BD91D3BDF2F40327F539503964D1019CE750B48BE5314D4"
+  "ct-runtime.zip": {
+    "url": "https://files.pythonhosted.org/packages/d4/2b/f2338098f354b32a9bca0992af32c6746975da2f7246b3bcb01fab3aa4f8/ctranslate2-4.9.4-cp312-cp312-win_amd64.whl",
+    "sha256": "DF1BEC3E2F3D675E1E3606BBC6BE12F69BFB0C060A9C583227758AD2B364F8B0"
+  },
+  "decoder.onnx": {
+    "url": "https://github.com/RapidAI/RapidLaTeXOCR/releases/download/v0.0.0/decoder.onnx",
+    "sha256": "BD695497BF1B22279B7626F5916C79226E1E244C84355F8DA7EDFD2D921D0072"
+  },
+  "en_zh.zip": {
+    "url": "https://argos-net.com/v1/translate-en_zh-1_9.argosmodel",
+    "sha256": "433E7C4F034D87FBE2353161E05F18646D7999452F801A4E1F0378522B9850AB"
+  },
+  "encoder.onnx": {
+    "url": "https://github.com/RapidAI/RapidLaTeXOCR/releases/download/v0.0.0/encoder.onnx",
+    "sha256": "01BF5DC25539CA0CD5B1BD29296EA495977A6BA5F629DC4178277809D26E5E7D"
+  },
+  "image_resizer.onnx": {
+    "url": "https://github.com/RapidAI/RapidLaTeXOCR/releases/download/v0.0.0/image_resizer.onnx",
+    "sha256": "E0B075C39700F64D50400F39C8FC186BBB3B5D84D31864008313F376603ACA9D"
+  },
+  "ocr.zip": {
+    "url": "https://files.pythonhosted.org/packages/ba/12/1e5497183bdbe782dbb91bad1d0d2297dba4d2831b2652657f7517bfc6df/rapidocr_onnxruntime-1.4.4-py3-none-any.whl",
+    "sha256": "971D7D5F223A7A808662229DF1EF69893809D8457D834E6373D3854BC1782CBF"
+  },
+  "runtime.zip": {
+    "url": "https://files.pythonhosted.org/packages/a9/3e/27039badc39a1b01628b6b40b1ff1bf4a886e6dfb2f311c483606b7c86f7/onnxruntime-1.32.0-cp312-cp312-win_amd64.whl",
+    "sha256": "EFE7456952C243A05A53D5B8732953625144642C2F3989094277F6217F0C0C40"
+  },
+  "tokenizer.json": {
+    "url": "https://github.com/RapidAI/RapidLaTeXOCR/releases/download/v0.0.0/tokenizer.json",
+    "sha256": "1DC27B18D6A518D0D5FF3F4BB7BD98521FE80AD39E5B2A246D4109F1BB9D5019"
+  },
+  "translate.dll": {
+    "url": "https://github.com/yunyouren/airsnip/releases/download/v1.2.3/translate.dll",
+    "sha256": "4C9771CCB700625AF809775067548F6964BB79D8AAF8C17606743A5EDA3BACD0"
+  },
+  "zh_en.zip": {
+    "url": "https://argos-net.com/v1/translate-zh_en-1_9.argosmodel",
+    "sha256": "62E7AF5A3A48B530E47B7B3E5C78C2DE79073ECD815750D2BF3AB35B4A67DA2D"
+  }
 }

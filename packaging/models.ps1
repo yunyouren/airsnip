@@ -18,26 +18,41 @@ function Get-VerifiedFile($name,$url,$digest) {
     if ((Get-FileHash -LiteralPath $file).Hash -ne $digest) { throw "SHA256 mismatch: $name" }
     return $file
 }
+function Install-ArchiveFiles($name, $prefix, $destination, $entries) {
+    $file = Get-ModelFile $name
+    $zip = [IO.Compression.ZipFile]::OpenRead($file)
+    try {
+        foreach ($entry in $entries) {
+            $path = "$stage/$destination/$entry"
+            [IO.Directory]::CreateDirectory((Split-Path $path)) | Out-Null
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry("$prefix/$entry"), $path)
+        }
+    } finally { $zip.Dispose() }
+}
+function Get-ModelFile($name) {
+    $source = $hashes.$name
+    return Get-VerifiedFile $name $source.url $source.sha256
+}
 try {
-    $ids = @('runtime')
-    if ($Pack -ne 'formula') { $ids += 'ocr' }
-    if ($Pack -in 'all','formula') { $ids += 'formula' }
-    if ($Pack -in 'all','translation') { $ids += 'translation' }
     $stage = "$cache/files"
-    foreach ($id in $ids) {
-        $name = "models-$id.zip"
-        $file = Get-VerifiedFile $name "https://github.com/yunyouren/airsnip/releases/download/v1.2.3/$name" $hashes.$id
-        Expand-Archive -LiteralPath $file -DestinationPath $stage -Force
+    Install-ArchiveFiles 'runtime.zip' 'onnxruntime/capi' '.' @('onnxruntime.dll','onnxruntime_providers_shared.dll')
+    if ($Pack -ne 'formula') {
+        Install-ArchiveFiles 'ocr.zip' 'rapidocr_onnxruntime/models' 'models/ocr' @('ch_PP-OCRv4_det_infer.onnx','ch_PP-OCRv4_rec_infer.onnx')
+        Copy-Item "$PSScriptRoot/keys.txt" "$stage/models/ocr/keys.txt"
     }
-    if ('translation' -in $ids) {
-        $url = 'https://files.pythonhosted.org/packages/d4/2b/f2338098f354b32a9bca0992af32c6746975da2f7246b3bcb01fab3aa4f8/ctranslate2-4.9.4-cp312-cp312-win_amd64.whl'
-        $file = Get-VerifiedFile 'ct-runtime.zip' $url 'df1bec3e2f3d675e1e3606bbc6be12f69bfb0c060a9c583227758ad2b364f8b0'
-        $zip = [IO.Compression.ZipFile]::OpenRead($file)
-        try {
-            foreach ($dll in 'ctranslate2.dll','libiomp5md.dll','cudnn64_9.dll') {
-                [IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry("ctranslate2/$dll"), "$stage/$dll")
-            }
-        } finally { $zip.Dispose() }
+    if ($Pack -in 'all','formula') {
+        New-Item -ItemType Directory "$stage/models/formula" | Out-Null
+        foreach ($name in 'encoder.onnx','decoder.onnx','image_resizer.onnx','tokenizer.json') {
+            Copy-Item (Get-ModelFile $name) "$stage/models/formula/$name"
+        }
+    }
+    if ($Pack -in 'all','translation') {
+        foreach ($pair in 'en_zh','zh_en') {
+            $folder = "translate-${pair}-1_9"
+            Install-ArchiveFiles "$pair.zip" $folder "models/$folder" @('sentencepiece.model','model/config.json','model/model.bin','model/shared_vocabulary.json','README.md')
+        }
+        Install-ArchiveFiles 'ct-runtime.zip' 'ctranslate2' '.' @('ctranslate2.dll','libiomp5md.dll','cudnn64_9.dll')
+        Copy-Item (Get-ModelFile 'translate.dll') "$stage/translate.dll"
     }
     Get-ChildItem $stage -Recurse -File | ForEach-Object {
         $dest = Join-Path $PSScriptRoot $_.FullName.Substring(([IO.Path]::GetFullPath($stage)).Length + 1)
@@ -52,3 +67,4 @@ try {
         Remove-Item -LiteralPath $cache -Recurse -Force
     }
 }
+
