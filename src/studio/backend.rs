@@ -65,11 +65,7 @@ pub(super) fn request(mut meta: Value, photos: &[Photo]) -> Result<Response, Str
         "preview" | "formula" | "translate" => {}
         _ => return Err(L::ActionError.t().into()),
     }
-    let root = std::env::current_exe()
-        .map_err(fail)?
-        .parent()
-        .ok_or_else(|| L::ActionError.t().to_string())?
-        .to_owned();
+    let root = crate::models::runtime(meta["op"].as_str().unwrap_or_default())?;
     #[cfg(test)]
     let root = std::env::var_os("AIRSNIP_TEST_RUNTIME")
         .map(std::path::PathBuf::from)

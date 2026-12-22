@@ -116,7 +116,7 @@ const DAYS: [usize; 5] = [1, 7, 30, 90, 0];
 const LIMITS: [usize; 6] = [10, 20, 30, 50, 100, 500];
 pub(super) fn choices(k: Pref) -> Vec<&'static str> {
     match k {
-        Engine => vec![L::PrefEngine.t(), "Windows OCR"],
+        Engine => vec![L::PrefEngine.t(), "Windows OCR", L::Models.t()],
         Direction => vec![L::Auto.t(), L::EnZh.t(), L::ZhEn.t()],
         Idle => vec![L::Now.t(), "30 s", "60 s", "120 s", "300 s"],
         Days => vec!["1 d", "7 d", "30 d", "90 d", L::Forever.t()],
@@ -136,6 +136,10 @@ pub(super) fn index(p: &Panel, k: Pref) -> usize {
     }
 }
 pub(super) fn apply(p: &mut Panel, k: Pref, i: usize) {
+    if k == Engine && i == 2 {
+        std::thread::spawn(crate::models::manage);
+        return;
+    }
     if i >= choices(k).len() {
         return;
     }

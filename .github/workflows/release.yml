@@ -11,7 +11,7 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Prepare toolchain
@@ -31,13 +31,13 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP 'AirSnip CI'
           $setup = (Get-Item dist/*Setup-x64.exe).FullName
           $proc = Start-Process $setup -ArgumentList "/VERYSILENT /NORESTART /DIR=`"$dir`"" -Wait -PassThru
-          if ($proc.ExitCode -or !(Test-Path "$dir/Models.cmd") -or !(Test-Path "$dir/AirSnip-OCR.exe")) { throw 'Install failed' }
+          if ($proc.ExitCode -or !(Test-Path "$dir/AirSnip-OCR.exe")) { throw 'Install failed' }
           $proc = Start-Process "$dir/unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -PassThru -Wait
           if ($proc.ExitCode -or (Test-Path "$dir/AirSnip-OCR.exe")) { throw 'Uninstall failed' }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: AirSnip-Windows
           path: |
             dist/*.exe
-            dist/*.zip
+
           if-no-files-found: error

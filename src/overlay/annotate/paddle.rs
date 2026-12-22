@@ -20,7 +20,7 @@ pub(super) fn infer(image: &tiny_skia::Pixmap) -> Option<String> {
     detailed(image, &mut serde_json::Value::Null)
 }
 pub(super) fn detailed(image: &tiny_skia::Pixmap, raw: &mut serde_json::Value) -> Option<String> {
-    let exe = std::env::current_exe().ok()?.with_file_name("airsnip-engine.exe");
+    let exe = crate::models::runtime("ocr").ok()?.join("airsnip-engine.exe");
     #[cfg(test)]
     let exe = std::env::var_os("AIRSNIP_TEST_RUNTIME")
         .map(|dir| std::path::PathBuf::from(dir).join("airsnip-engine.exe"))

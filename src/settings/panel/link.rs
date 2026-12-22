@@ -19,7 +19,7 @@ pub(super) fn draw_link(pixmap: &mut Pixmap, panel: &Panel, row: &super::control
     let text = match row.id {
         // 仓库地址与官网域名是 ASCII 标识，不翻译
         RowId::Repo => "github.com/yunyouren/airsnip \u{203a}",
-        RowId::Homepage => "airsnip.bddxg.top \u{203a}",
+        RowId::Homepage => "github.com/yunyouren/airsnip/releases \u{203a}",
         RowId::Licenses => K::AboutLicensesLink.text(),
         _ => "",
     };

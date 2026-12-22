@@ -24,11 +24,9 @@ Name: "desktop"; Description: "Create a desktop shortcut"
 Source: "..\dist\AirSnip-OCR\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 [Icons]
 Name: "{userprograms}\AirSnip OCR\AirSnip OCR"; Filename: "{app}\AirSnip-OCR.exe"
-Name: "{userprograms}\AirSnip OCR\Download models"; Filename: "{app}\Models.cmd"; WorkingDir: "{app}"
 Name: "{userdesktop}\AirSnip OCR"; Filename: "{app}\AirSnip-OCR.exe"; Tasks: desktop
 [Run]
 Filename: "{app}\AirSnip-OCR.exe"; Parameters: "--enable-autostart"; Tasks: startup; Flags: runhidden waituntilterminated
-Filename: "{app}\Models.cmd"; Description: "Download optional models"; Flags: postinstall shellexec skipifsilent unchecked
 Filename: "{app}\AirSnip-OCR.exe"; Description: "Launch AirSnip OCR"; Flags: postinstall nowait skipifsilent
 [UninstallRun]
 Filename: "{app}\AirSnip-OCR.exe"; Parameters: "--remove-autostart"; Flags: runhidden waituntilterminated skipifdoesntexist

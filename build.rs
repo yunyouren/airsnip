@@ -4,6 +4,14 @@
 //! dev 构建不提权（见 ADR 0003 / 0048）。
 
 fn main() {
+    println!("cargo:rerun-if-env-changed=AIRSNIP_ENGINE");
+    let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap()).join("engine.bin");
+    if let Some(path) = std::env::var_os("AIRSNIP_ENGINE") {
+        println!("cargo:rerun-if-changed={}", path.to_string_lossy());
+        std::fs::copy(path, out).unwrap();
+    } else {
+        std::fs::write(out, []).unwrap();
+    }
     let profile = std::env::var("PROFILE").unwrap_or_default();
     let rc = if profile == "release" { "app.rc" } else { "app.dev.rc" };
     println!("cargo:rerun-if-changed=app.rc");

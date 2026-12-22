@@ -53,6 +53,12 @@ labels! {
     PrefLanguage:"默认翻译方向","預設翻譯方向","Translation direction","翻訳の方向";
     PrefModel:"本地识别引擎","本機辨識引擎","Local OCR engine","ローカル認識エンジン";
     PrefEngine:"PaddleOCR 优先","優先使用 PaddleOCR","Prefer PaddleOCR","PaddleOCR 優先";
+    Models:"模型管理…","模型管理…","Manage models…","モデル管理…";
+    GetModels:"从上游下载并校验模型？","從上游下載並驗證模型？","Download and verify model files?","モデルをダウンロードして検証しますか？";
+    InstallModel:"下载","下載","Download","ダウンロード";
+    RefreshModel:"重新下载","重新下載","Download again","再ダウンロード";
+    DeleteModel:"删除模型","刪除模型","Delete model","モデルを削除";
+    MissingModel:"未安装","未安裝","Not installed","未インストール";
     PrefMenu:"识别菜单","辨識選單","Tools menu","認識メニュー";
     PrefShow:"显示与排序","顯示與排序","Customize","表示と並べ替え";
     PrefDays:"保留时间","保留時間","Keep for","保存期間";
