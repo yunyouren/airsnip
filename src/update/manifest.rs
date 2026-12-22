@@ -16,7 +16,7 @@ const PAYLOAD_TAG: &str = "airsnip-update-v1";
 ///
 /// 对应私钥**不在仓库里**，由发布机保存在 `%USERPROFILE%\.airsnip\update.key`。
 /// 发版前用 `cargo run --example update-keygen` 生成一对新密钥并替换此处常量。
-pub const UPDATE_PUBKEY_HEX: &str = "690b09dd387fc4de0162752046703d95581a4d4e305a91b54cc947ed39863901";
+pub const UPDATE_PUBKEY_HEX: &str = "ab50aacfbb525d1eafccba3dd4a944644325cea569ce81e0c739fcc9dd9e0e56";
 
 /// 更新清单。
 #[derive(Debug, Clone, serde::Deserialize)]
@@ -46,6 +46,13 @@ impl Manifest {
 
     /// 验签：公钥写死在程序里，清单来自网络也不影响安全性。
     pub fn verify(&self) -> Result<(), String> {
+        let expected = format!(
+            "https://github.com/yunyouren/airsnip/releases/download/v{0}/airsnip-v{0}-win-x64.exe",
+            self.version
+        );
+        if self.url != expected {
+            return Err("Unexpected update source".into());
+        }
         self.verify_with(UPDATE_PUBKEY_HEX)
     }
 
@@ -96,7 +103,7 @@ mod tests {
             version: "0.7.0".into(),
             pub_date: "2026-11-01T10:00:00Z".into(),
             notes: String::new(),
-            url: "https://github.com/bd-dxg/airsnip/releases/download/v0.7.0/airsnip.exe".into(),
+            url: "https://github.com/yunyouren/airsnip/releases/download/v0.7.0/airsnip.exe".into(),
             sha256: "aBcD".into(),
             signature: String::new(),
         }

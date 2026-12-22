@@ -22,6 +22,19 @@ pub mod theme;
 pub mod update;
 
 fn main() {
+    use app::autostart::{AutostartState, query, set_autostart};
+    match std::env::args().nth(1).as_deref() {
+        Some("--enable-autostart") => {
+            std::process::exit(i32::from(!set_autostart(true).shows_enabled()));
+        }
+        Some("--remove-autostart") => {
+            if matches!(query(), AutostartState::Ok) {
+                set_autostart(false);
+            }
+            return;
+        }
+        _ => {}
+    }
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--history")) {
         studio::history_entry();
         return;

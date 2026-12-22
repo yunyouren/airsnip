@@ -18,7 +18,7 @@ use super::controls::RowId;
 pub(super) fn draw_link(pixmap: &mut Pixmap, panel: &Panel, row: &super::controls::Row) {
     let text = match row.id {
         // 仓库地址与官网域名是 ASCII 标识，不翻译
-        RowId::Repo => "github.com/bd-dxg/airsnip \u{203a}",
+        RowId::Repo => "github.com/yunyouren/airsnip \u{203a}",
         RowId::Homepage => "airsnip.bddxg.top \u{203a}",
         RowId::Licenses => K::AboutLicensesLink.text(),
         _ => "",

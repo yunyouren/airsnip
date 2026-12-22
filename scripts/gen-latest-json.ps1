@@ -16,7 +16,7 @@ $asset = "airsnip-v$ver-win-x64.exe"
 $exe = Join-Path $root "dist\$asset"
 if (-not (Test-Path $exe)) { throw "找不到 $exe，请先运行 scripts/package.ps1" }
 
-$repo = "bd-dxg/airsnip"
+$repo = "yunyouren/airsnip"
 $sha = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
 Write-Host "版本：$ver"
 Write-Host "安装包：$asset"

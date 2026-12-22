@@ -1,0 +1,48 @@
+adler2 2.0.1 0BSD OR MIT OR Apache-2.0
+airsnip-engine 0.1.0 GPL-3.0-only
+arrayref 0.3.9 BSD-2-Clause
+arrayvec 0.7.9 MIT OR Apache-2.0
+autocfg 1.5.2 Apache-2.0 OR MIT
+bitflags 1.3.2 MIT/Apache-2.0
+bitflags 2.13.2 MIT OR Apache-2.0
+bytemuck 1.25.2 Zlib OR Apache-2.0 OR MIT
+byteorder-lite 0.1.0 Unlicense OR MIT
+cfg-if 1.0.5 MIT OR Apache-2.0
+crc32fast 1.5.6 MIT OR Apache-2.0
+fdeflate 0.3.7 MIT OR Apache-2.0
+flate2 1.1.11 MIT OR Apache-2.0
+image 0.25.10 MIT OR Apache-2.0
+itoa 1.0.19 MIT OR Apache-2.0
+latex-rust 2.1.1 MIT OR Apache-2.0
+libloading 0.9.1 ISC
+log 0.4.35 MIT OR Apache-2.0
+matrixmultiply 0.3.11 MIT/Apache-2.0
+memchr 2.8.4 Unlicense OR MIT
+miniz_oxide 0.8.9 MIT OR Zlib OR Apache-2.0
+miniz_oxide 0.9.1 MIT OR Zlib OR Apache-2.0
+moxcms 0.8.2 BSD-3-Clause OR Apache-2.0
+ndarray 0.17.2 MIT OR Apache-2.0
+num-complex 0.4.6 MIT OR Apache-2.0
+num-integer 0.1.47 MIT OR Apache-2.0
+num-traits 0.2.19 MIT OR Apache-2.0
+ort 2.0.0-rc.15 MIT OR Apache-2.0
+ort-sys 2.0.0-rc.15 MIT OR Apache-2.0
+pin-project-lite 0.2.19 Apache-2.0 OR MIT
+png 0.17.16 MIT OR Apache-2.0
+png 0.18.1 MIT OR Apache-2.0
+pxfm 0.2.2 BSD-3-Clause OR Apache-2.0
+rawpointer 0.2.1 MIT/Apache-2.0
+sentencepiece-rs 0.2.2 Apache-2.0
+serde_core 1.0.230 MIT OR Apache-2.0
+serde_json 1.0.157 MIT OR Apache-2.0
+simd-adler32 0.3.10 MIT
+smallvec 1.16.7 MIT OR Apache-2.0
+strict-num 0.1.1 MIT
+tiny-skia 0.11.4 BSD-3-Clause
+tiny-skia-path 0.11.4 BSD-3-Clause
+tracing 0.1.45 MIT
+tracing-core 0.1.37 MIT
+ttf-parser 0.25.1 MIT OR Apache-2.0
+windows-link 0.2.1 MIT OR Apache-2.0
+zlib-rs 0.6.10 Zlib
+zmij 1.0.23 MIT
