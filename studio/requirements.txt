@@ -1,0 +1,9 @@
+Pillow>=10,<13
+rapid-latex-ocr==0.0.9
+zxing-cpp
+ctranslate2
+sentencepiece
+openpyxl
+requests
+tokenizers==0.21.4
+matplotlib==3.10.9
